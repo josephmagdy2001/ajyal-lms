@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ajyal-cache-v2.0.0';
+const CACHE_NAME = 'ajyal-cache-v2.1.0';
 const ASSETS_TO_CACHE = [
   '/manifest.json',
   '/icon-192.png',

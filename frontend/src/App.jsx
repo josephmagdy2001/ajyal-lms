@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import AnnouncementBar from './components/AnnouncementBar';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
@@ -30,7 +30,7 @@ import ProfileModal from './components/ProfileModal';
 import SplashScreen from './components/SplashScreen';
 import UninstallModal from './components/UninstallModal';
 import InstallModal from './components/InstallModal';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Loader2 } from 'lucide-react';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(() => {
@@ -71,6 +71,8 @@ export default function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [uninstallModalOpen, setUninstallModalOpen] = useState(false);
   const [installModalOpen, setInstallModalOpen] = useState(false);
+  const [installStatus, setInstallStatus] = useState(null); // null | 'installing' | 'installed'
+  const installTimerRef = useRef(null);
 
   // Game history stored per user/guest for isolated tracking
   const [gameHistory, setGameHistory] = useState(() => {
@@ -106,11 +108,19 @@ export default function App() {
       }
     };
 
-    const handleAppInstalled = () => {
+    const completeInstallNotification = () => {
+      if (installTimerRef.current) clearTimeout(installTimerRef.current);
       setIsPwaInstalled(true);
       setDeferredPrompt(null);
       window.deferredInstallPrompt = null;
-      showToast('تهانينا! تم تثبيت تطبيق أجيال بنجاح على جهازك');
+      setInstallStatus('installed');
+      installTimerRef.current = setTimeout(() => {
+        setInstallStatus(null);
+      }, 4000);
+    };
+
+    const handleAppInstalled = () => {
+      completeInstallNotification();
     };
 
     if (window.deferredInstallPrompt) {
@@ -125,6 +135,7 @@ export default function App() {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('ajyal-pwa-available', handlePwaAvailable);
       window.removeEventListener('appinstalled', handleAppInstalled);
+      if (installTimerRef.current) clearTimeout(installTimerRef.current);
     };
   }, []);
 
@@ -134,21 +145,36 @@ export default function App() {
 
   const handleTriggerNativeInstall = async () => {
     const promptToUse = deferredPrompt || (typeof window !== 'undefined' ? window.deferredInstallPrompt : null);
-    if (promptToUse) {
-      try {
-        promptToUse.prompt();
-        const { outcome } = await promptToUse.userChoice;
-        if (outcome === 'accepted') {
-          setIsPwaInstalled(true);
-          showToast('تم بدء تثبيت منصة أجيال على جهازك بنجاح');
-        }
-      } catch (err) {
-        console.log('Native install prompt error:', err);
-      }
+    if (!promptToUse) {
+      return { started: false, reason: 'no-prompt' };
+    }
+    try {
+      await promptToUse.prompt();
+      const { outcome } = await promptToUse.userChoice;
       setDeferredPrompt(null);
       if (typeof window !== 'undefined') window.deferredInstallPrompt = null;
+
+      if (outcome === 'accepted') {
+        setInstallModalOpen(false);
+        setInstallStatus('installing');
+        if (installTimerRef.current) clearTimeout(installTimerRef.current);
+        // Fallback in case the browser doesn't fire 'appinstalled' promptly
+        installTimerRef.current = setTimeout(() => {
+          setIsPwaInstalled(true);
+          setInstallStatus('installed');
+          installTimerRef.current = setTimeout(() => {
+            setInstallStatus(null);
+          }, 4000);
+        }, 2800);
+        return { started: true };
+      }
+      return { started: false, reason: 'dismissed' };
+    } catch (err) {
+      console.log('Native install prompt error:', err);
+      setDeferredPrompt(null);
+      if (typeof window !== 'undefined') window.deferredInstallPrompt = null;
+      return { started: false, reason: 'error' };
     }
-    setInstallModalOpen(false);
   };
 
   const showToast = (msg) => {
@@ -283,6 +309,43 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col text-slate-800 font-readex">
+      {/* Live PWA Install Progress & Completion Notification */}
+      {installStatus && (
+        <div
+          dir="rtl"
+          className={`fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-[70] rounded-2xl p-4 shadow-2xl border backdrop-blur-md flex items-center gap-3 transition-all duration-300 ${
+            installStatus === 'installing'
+              ? 'bg-slate-900/95 border-amber-400/50 text-white'
+              : 'bg-emerald-700/95 border-emerald-300 text-white'
+          }`}
+        >
+          <img
+            src="/icon-192.png"
+            alt="أجيال"
+            className="w-10 h-10 rounded-xl border border-white/30 bg-white flex-shrink-0 object-cover"
+          />
+          <div className="flex-1 min-w-0">
+            <div className="font-black text-sm flex items-center gap-2">
+              {installStatus === 'installing' ? (
+                <>
+                  <Loader2 className="w-4 h-4 text-amber-300 animate-spin flex-shrink-0" />
+                  <span>جاري تثبيت تطبيق أجيال...</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-200 flex-shrink-0" />
+                  <span>تم التثبيت بنجاح!</span>
+                </>
+              )}
+            </div>
+            <p className="text-[11px] text-white/85 mt-0.5 leading-snug">
+              {installStatus === 'installing'
+                ? 'يرجى الانتظار لحظات حتى تكتمل إضافة أيقونة المنصة على جهازك.'
+                : 'تمت إضافة أيقونة منصة أجيال على شاشة جهازك بنجاح.'}
+            </p>
+          </div>
+        </div>
+      )}
       
       {/* Splash Screen - shown on first load */}
       {showSplash && <SplashScreen onFinish={() => setShowSplash(false)} />}

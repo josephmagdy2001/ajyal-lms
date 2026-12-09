@@ -1,54 +1,52 @@
-import React, { useEffect, useState } from 'react';
-import { 
-  Download, 
-  Smartphone, 
-  Share2, 
-  PlusSquare, 
-  MoreVertical, 
-  Monitor, 
-  X, 
-  CheckCircle2, 
-  ShieldCheck, 
-  Sparkles,
-  ArrowDownCircle,
+import React, { useState } from 'react';
+import {
+  Download,
+  Smartphone,
+  Share2,
+  PlusSquare,
+  MoreVertical,
+  X,
+  CheckCircle2,
+  ShieldCheck,
   Apple,
-  Check
+  Loader2,
+  MonitorDown
 } from 'lucide-react';
 import logoImg from '../assets/logo.jpeg';
 
 export default function InstallModal({ isOpen, onClose, deferredPrompt, onTriggerNativeInstall }) {
+  const [manualNotice, setManualNotice] = useState(false);
+  const [isTriggering, setIsTriggering] = useState(false);
+
   if (!isOpen) return null;
 
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
   const isIOS = /iphone|ipad|ipod/i.test(ua);
   const isAndroid = /android/i.test(ua);
-
+  const liveHost = typeof window !== 'undefined' ? window.location.host : 'ajyal-lms.infinityfreeapp.com';
   const activePrompt = deferredPrompt || (typeof window !== 'undefined' ? window.deferredInstallPrompt : null);
 
   const handleInstallClick = async () => {
-    if (activePrompt) {
-      try {
-        activePrompt.prompt();
-        const choice = await activePrompt.userChoice;
-        if (choice && choice.outcome === 'accepted') {
-          if (onTriggerNativeInstall) onTriggerNativeInstall();
-          onClose();
-          return;
-        }
-      } catch (err) {
-        console.log('Install prompt error:', err);
-      }
+    if (isTriggering) return;
+    if (isIOS || !activePrompt) {
+      setManualNotice(true);
+      return;
     }
 
-    if (onTriggerNativeInstall) {
-      onTriggerNativeInstall();
+    setIsTriggering(true);
+    try {
+      const result = await onTriggerNativeInstall?.();
+      if (!result?.started) {
+        setManualNotice(true);
+      }
+    } finally {
+      setIsTriggering(false);
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 animate-fade-in">
       <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-emerald-500/30 overflow-hidden text-right">
-        
         {/* Top Decorative Header */}
         <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 p-4 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -65,17 +63,23 @@ export default function InstallModal({ isOpen, onClose, deferredPrompt, onTrigge
         </div>
 
         <div className="p-5 sm:p-6 space-y-4">
-          
           {/* App Branding & Icon */}
           <div className="flex items-center gap-3.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
             <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-emerald-500/40 shadow-md bg-white flex-shrink-0">
-              <img src="/icon-192.png" alt="شعار منصة أجيال" className="w-full h-full object-cover" />
+              <img
+                src="/icon-192.png"
+                onError={(e) => { e.currentTarget.src = logoImg; }}
+                alt="شعار منصة أجيال"
+                className="w-full h-full object-cover"
+              />
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="text-base font-black text-slate-900 truncate">
                 منصة أجيال التعليمية (AjYAL)
               </h3>
-              <p className="text-xs text-slate-500">ajyal.edu.eg • تطبيق خفيف وسريع</p>
+              <p className="text-xs text-slate-500 truncate" dir="ltr">
+                {liveHost}
+              </p>
               <div className="flex items-center gap-1.5 mt-1">
                 <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-md">
                   تطبيق مجاني
@@ -93,7 +97,7 @@ export default function InstallModal({ isOpen, onClose, deferredPrompt, onTrigge
               هل تريد تثبيت التطبيق على جهازك؟
             </h4>
             <p className="text-xs text-slate-600 leading-relaxed">
-              ثبّت تطبيق أجيال الآن لتجربة تعليمية كاملة وسريعة مع أيقونة مستقلة على شاشة جهازك.
+              ثبّت تطبيق أجيال الآن من الرابط المباشر لتجربة سريعة مع أيقونة وشعار أجيال على شاشة جهازك.
             </p>
           </div>
 
@@ -103,47 +107,93 @@ export default function InstallModal({ isOpen, onClose, deferredPrompt, onTrigge
               <span className="flex items-center gap-1.5">
                 {isIOS ? <Apple className="w-4 h-4 text-slate-800" /> : <Smartphone className="w-4 h-4 text-emerald-700" />}
                 <span>
-                  {isIOS 
-                    ? 'جهاز Apple (iPhone / iPad)' 
-                    : isAndroid 
-                    ? 'جهاز Android' 
+                  {isIOS
+                    ? 'جهاز Apple (iPhone / iPad)'
+                    : isAndroid
+                    ? 'جهاز Android'
                     : 'جهاز الكمبيوتر / سطح المكتب'}
                 </span>
               </span>
-              <span className="text-[10px] text-emerald-700 font-normal">جاهز للإضافة فوراً</span>
+              <span className="text-[10px] text-emerald-700 font-normal">
+                {activePrompt && !isIOS ? 'تثبيت فوري بضغطة واحدة' : 'إضافة للشاشة الرئيسية'}
+              </span>
             </div>
 
             {isIOS ? (
-              <div className="space-y-2.5 text-slate-700">
-                <p className="font-bold text-slate-900">لإضافة أيقونة التطبيق لشاشة الآيفون:</p>
-                <div className="flex items-center gap-2 bg-white p-2 rounded-xl border border-emerald-200">
+              <div className="space-y-2 text-slate-700">
+                <p className="font-bold text-slate-900">لإضافة أيقونة أجيال لشاشة الآيفون:</p>
+                <div className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-emerald-200">
                   <Share2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                  <span>1. اضغط على زر <strong>المشاركة</strong> في أسفل شاشة Safari.</span>
+                  <span>1. افتح الرابط في متصفح <strong>Safari</strong> واضغط على زر <strong>المشاركة</strong> بالأسفل.</span>
                 </div>
-                <div className="flex items-center gap-2 bg-white p-2 rounded-xl border border-emerald-200">
+                <div className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-emerald-200">
                   <PlusSquare className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                  <span>2. اختر <strong>«إضافة إلى الشاشة الرئيسية»</strong> (Add to Home Screen).</span>
+                  <span>2. اختر <strong>«إضافة إلى الشاشة الرئيسية»</strong> ثم اضغط <strong>إضافة</strong>.</span>
+                </div>
+              </div>
+            ) : activePrompt && !manualNotice ? (
+              <div className="space-y-2 text-slate-700">
+                <div className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-emerald-200">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                  <span>اضغط على الزر الأخضر بالأسفل لتنزيل التطبيق وإضافة أيقونة أجيال فوراً على جهازك.</span>
                 </div>
               </div>
             ) : (
               <div className="space-y-2 text-slate-700">
-                <div className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-emerald-200">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                  <span>اضغط على الزر الأخضر بالأسفل لتثبيت التطبيق وظهور أيقونته فوراً على جهازك.</span>
-                </div>
+                <p className="font-bold text-emerald-900">
+                  {isAndroid
+                    ? 'للتثبيت المباشر على هاتفك الأندرويد:'
+                    : 'للتثبيت المباشر على الكمبيوتر:'}
+                </p>
+                {isAndroid ? (
+                  <>
+                    <div className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-emerald-200">
+                      <MoreVertical className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                      <span>1. افتح قائمة متصفح <strong>Chrome</strong> (الثلاث نقاط ⋮ بالأعلى).</span>
+                    </div>
+                    <div className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-emerald-200">
+                      <PlusSquare className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                      <span>2. اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«الإضافة إلى الشاشة الرئيسية»</strong>.</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-emerald-200">
+                    <MonitorDown className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                    <span>اضغط على أيقونة التثبيت <strong>(⊕)</strong> في يمين شريط العنوان بالأعلى، أو من قائمة المتصفح اختر <strong>تثبيت تطبيق أجيال</strong>.</span>
+                  </div>
+                )}
               </div>
             )}
           </div>
 
           {/* Action Buttons */}
           <div className="space-y-2 pt-1">
-            <button
-              onClick={handleInstallClick}
-              className="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-2 active:scale-98 cursor-pointer"
-            >
-              <Download className="w-4 h-4" />
-              <span>تثبيت التطبيق على الجهاز الآن</span>
-            </button>
+            {!isIOS && activePrompt && !manualNotice ? (
+              <button
+                onClick={handleInstallClick}
+                disabled={isTriggering}
+                className="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-70 text-white font-black text-sm shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {isTriggering ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>جاري فتح نافذة التثبيت...</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-4 h-4" />
+                    <span>تثبيت التطبيق على الجهاز الآن</span>
+                  </>
+                )}
+              </button>
+            ) : (
+              <button
+                onClick={onClose}
+                className="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg shadow-emerald-600/30 transition cursor-pointer"
+              >
+                فهمت، سأقوم بالتثبيت الآن
+              </button>
+            )}
 
             <button
               onClick={onClose}
@@ -152,7 +202,6 @@ export default function InstallModal({ isOpen, onClose, deferredPrompt, onTrigge
               لاحقاً
             </button>
           </div>
-
         </div>
       </div>
     </div>

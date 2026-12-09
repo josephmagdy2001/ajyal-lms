@@ -2,14 +2,16 @@
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/jpeg" href="/logo.jpeg" />
+    <link rel="icon" type="image/png" href="/icon-192.png" />
+    <link rel="shortcut icon" href="/icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta name="theme-color" content="#059669" />
     <meta name="description" content="منصة أجيال التعليمية - المنصة الأولى لمتابعة تفوق الأبناء وتنمية مهاراتهم بالذكاء الاصطناعي" />
     
     <!-- PWA Manifest -->
-    <link rel="manifest" href="/manifest.json" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="أجيال" />
@@ -31,12 +33,12 @@
         window.dispatchEvent(new CustomEvent('ajyal-pwa-available', { detail: e }));
       });
     </script>
-    <script type="module" crossorigin src="/assets/index-H3PIvZUU.js"></script>
+    <script type="module" crossorigin src="/assets/index-D7EH5hqM.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/vendor-DYLXRpC5.js">
     <link rel="modulepreload" crossorigin href="/assets/vendor-react-R8b3LX-z.js">
-    <link rel="modulepreload" crossorigin href="/assets/vendor-lucide-CA2aUb_o.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-lucide-Cnz4KrYx.js">
     <link rel="modulepreload" crossorigin href="/assets/vendor-fontawesome-CKH0-sFL.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-CDRyGnEs.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-CnbMn9ut.css">
   </head>
   <body class="bg-slate-50 text-slate-800 font-readex antialiased selection:bg-emerald-600 selection:text-white">
     <div id="root"></div>
@@ -44,7 +46,7 @@
       // Register Service Worker
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').then((registration) => {
+          navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then((registration) => {
             console.log('AjYAL ServiceWorker registered:', registration.scope);
           }).catch((err) => {
             console.log('AjYAL ServiceWorker registration failed:', err);
