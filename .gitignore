@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+/backend/vendor/
+/frontend/node_modules/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Laravel caches & logs
+/backend/bootstrap/cache/*.php
+/backend/storage/logs/*.log
+/backend/storage/framework/cache/data/*
+/backend/storage/framework/sessions/*
+/backend/storage/framework/views/*
+/backend/public/hot
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.log

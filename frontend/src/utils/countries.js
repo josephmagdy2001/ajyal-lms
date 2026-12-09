@@ -1,0 +1,33 @@
+// Complete list of Arab and International countries with flags and calling codes
+
+export const COUNTRIES = [
+  { code: '+20', name: 'مصر', flag: '', minLen: 11, maxLen: 11, isEgypt: true },
+  { code: '+966', name: 'السعودية', flag: '', minLen: 9, maxLen: 9 },
+  { code: '+971', name: 'الإمارات', flag: '', minLen: 9, maxLen: 9 },
+  { code: '+965', name: 'الكويت', flag: '', minLen: 8, maxLen: 8 },
+  { code: '+974', name: 'قطر', flag: '', minLen: 8, maxLen: 8 },
+  { code: '+973', name: 'البحرين', flag: '', minLen: 8, maxLen: 8 },
+  { code: '+968', name: 'عُمان', flag: '', minLen: 8, maxLen: 8 },
+  { code: '+962', name: 'الأردن', flag: '', minLen: 9, maxLen: 9 },
+  { code: '+961', name: 'لبنان', flag: '', minLen: 8, maxLen: 8 },
+  { code: '+964', name: 'العراق', flag: '', minLen: 10, maxLen: 10 },
+  { code: '+970', name: 'فلسطين', flag: '', minLen: 9, maxLen: 9 },
+  { code: '+212', name: 'المغرب', flag: '', minLen: 9, maxLen: 9 },
+  { code: '+213', name: 'الجزائر', flag: '', minLen: 9, maxLen: 9 },
+  { code: '+216', name: 'تونس', flag: '', minLen: 8, maxLen: 8 },
+  { code: '+218', name: 'ليبيا', flag: '', minLen: 9, maxLen: 9 },
+  { code: '+249', name: 'السودان', flag: '', minLen: 9, maxLen: 9 },
+  { code: '+967', name: 'اليمن', flag: '', minLen: 9, maxLen: 9 },
+  { code: '+963', name: 'سوريا', flag: '', minLen: 9, maxLen: 9 },
+  { code: '+90', name: 'تركيا', flag: '', minLen: 10, maxLen: 10 },
+  { code: '+1', name: 'أمريكا / كندا', flag: '', minLen: 10, maxLen: 10 },
+  { code: '+44', name: 'بريطانيا', flag: '', minLen: 10, maxLen: 10 },
+  { code: '+49', name: 'ألمانيا', flag: '', minLen: 10, maxLen: 11 },
+  { code: '+33', name: 'فرنسا', flag: '', minLen: 9, maxLen: 9 },
+  { code: '+39', name: 'إيطاليا', flag: '', minLen: 10, maxLen: 10 },
+  { code: '+34', name: 'إسبانيا', flag: '', minLen: 9, maxLen: 9 },
+  { code: '+31', name: 'هولندا', flag: '', minLen: 9, maxLen: 9 },
+  { code: '+46', name: 'السويد', flag: '', minLen: 9, maxLen: 9 },
+  { code: '+60', name: 'ماليزيا', flag: '', minLen: 9, maxLen: 10 },
+];
+
