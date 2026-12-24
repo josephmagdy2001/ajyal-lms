@@ -23,6 +23,7 @@ class User extends Authenticatable
         'points',
         'streak_days',
         'last_streak_date',
+        'last_login_at',
         'avatar',
         'profile_image',
         'favorite_games',
@@ -36,6 +37,7 @@ class User extends Authenticatable
 
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'last_login_at' => 'datetime',
         'points' => 'integer',
         'streak_days' => 'integer',
         'favorite_games' => 'array',

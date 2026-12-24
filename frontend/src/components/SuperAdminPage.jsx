@@ -25,13 +25,32 @@ import {
   Heart,
   Trophy,
   User,
-  XCircle
+  XCircle,
+  Clock,
+  Calendar,
+  Gamepad2,
+  Activity
 } from 'lucide-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { GAMES_META } from '../data/gamesCatalog';
 import { api } from '../services/api';
 import QuestionReportModal from './QuestionReportModal';
 import CertificateShowcase, { formatGradeArabic } from './CertificateShowcase';
+
+const formatDateTimeAr = (val) => {
+  if (!val) return 'غير مسجل';
+  try {
+    return new Date(val).toLocaleString('ar-EG', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return String(val);
+  }
+};
 
 const GRADE_LABELS = {
   kg1: 'KG 1',
@@ -532,6 +551,18 @@ export default function SuperAdminPage({ onBackToSite }) {
                       <div className="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-xl border border-white/20 text-xs font-mono font-bold">
                         كود الطالب: {visitedStudent.student_code}
                       </div>
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1 text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-lg border border-white/15 text-emerald-100">
+                          <Calendar className="w-3.5 h-3.5 text-emerald-300" />
+                          <span>تاريخ الإنشاء: {formatDateTimeAr(visitedStudent.created_at)}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-lg border border-white/15 text-amber-100">
+                          <Clock className="w-3.5 h-3.5 text-amber-300" />
+                          <span>
+                            آخر تسجيل دخول: {visitedStudent.last_login_at ? formatDateTimeAr(visitedStudent.last_login_at) : 'لم يسجل دخول بعد'}
+                          </span>
+                        </span>
+                      </div>
                       {(visitedStudent.linked_parents || []).length > 0 && (
                         <p className="text-[11px] text-amber-200 font-bold">
                           ولي الأمر المربوط: {visitedStudent.linked_parents.map((p) => p.name).join(' ، ')}
@@ -617,6 +648,105 @@ export default function SuperAdminPage({ onBackToSite }) {
                   )}
                 </div>
               </div>
+
+              {/* Game Points Log & Excellence/Activity Report (Matching Student & Parent Dashboards) */}
+              {(() => {
+                const studentActivities = visitedStudent.activities || [];
+                const gameActivities = studentActivities.filter((a) => a.activity_type === 'game');
+                return (
+                  <div className="space-y-5">
+                    {/* Game Points Log */}
+                    <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
+                          <Gamepad2 className="w-4 h-4 text-emerald-600" />
+                          <span>سجل الألعاب والنقاط ({gameActivities.length})</span>
+                        </h3>
+                        <span className="text-[11px] font-bold text-slate-400">الأحدث أولاً</span>
+                      </div>
+                      {gameActivities.length === 0 ? (
+                        <p className="text-xs text-slate-400">لم يسجل الطالب نقاط ألعاب حتى الآن.</p>
+                      ) : (
+                        <div className="space-y-2 max-h-60 overflow-y-auto">
+                          {gameActivities.map((act, idx) => (
+                            <div key={idx} className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                              <div className="min-w-0">
+                                <div className="font-bold text-slate-900 truncate">{act.title}</div>
+                                <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                                  {act.notes && <span>{act.notes}</span>}
+                                  <span className="inline-flex items-center gap-1 text-slate-400">
+                                    <Clock className="w-3 h-3" />
+                                    {formatDateTimeAr(act.created_at)}
+                                  </span>
+                                </div>
+                              </div>
+                              <span className="font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                                +{act.points_earned ?? act.points ?? 0} نقطة
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Full Excellence & Activity Report */}
+                    <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
+                      <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
+                        <Activity className="w-4 h-4 text-emerald-600" />
+                        <span>إحصائيات التميز والنشاط — {visitedStudent.name}</span>
+                      </h3>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+                          <div className="text-xs text-emerald-700 font-bold">معدل التميز</div>
+                          <div className="text-xl font-black text-emerald-900 mt-1">{visitedStudent.overall_percentage ?? 0}%</div>
+                        </div>
+                        <div className="p-3.5 rounded-2xl bg-orange-50 border border-orange-200 text-center">
+                          <div className="text-xs text-orange-700 font-bold">يوم الحماس</div>
+                          <div className="text-xl font-black text-orange-900 mt-1">{visitedStudent.streak_days ?? 0} يوم</div>
+                        </div>
+                        <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-center">
+                          <div className="text-xs text-amber-700 font-bold">إجمالي النقاط</div>
+                          <div className="text-xl font-black text-amber-900 mt-1">{visitedStudent.points ?? 0}</div>
+                        </div>
+                        <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-center">
+                          <div className="text-xs text-blue-700 font-bold">الدروس المكتملة</div>
+                          <div className="text-xl font-black text-blue-900 mt-1">{visitedStudent.completed_lessons_count ?? 0}</div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <h4 className="text-xs font-black text-slate-700">آخر الأنشطة والسجلات ({studentActivities.length})</h4>
+                        {studentActivities.length === 0 ? (
+                          <p className="text-xs text-slate-400">لا توجد أنشطة حديثة مسجلة بعد.</p>
+                        ) : (
+                          <div className="space-y-2 max-h-64 overflow-y-auto">
+                            {studentActivities.map((act, idx) => (
+                              <div key={idx} className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <div className="min-w-0">
+                                  <div className="font-bold text-slate-800">{act.title}</div>
+                                  <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                                    <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-bold text-slate-600">
+                                      {act.activity_type === 'game' ? 'لعبة تعليمية' : act.activity_type === 'lesson' ? 'اختبار درس' : 'نشاط'}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 text-slate-400">
+                                      <Clock className="w-3 h-3" />
+                                      {formatDateTimeAr(act.created_at)}
+                                    </span>
+                                  </div>
+                                </div>
+                                <span className="font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                                  +{act.points_earned ?? act.points ?? 0} نقطة
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
 
               <CertificateShowcase
                 studentName={visitedStudent.name}

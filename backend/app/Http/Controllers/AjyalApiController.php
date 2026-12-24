@@ -141,6 +141,7 @@ class AjyalApiController extends Controller
             'points' => 0,
             'streak_days' => 1,
             'last_streak_date' => $request->role === 'student' ? Carbon::now('Africa/Cairo')->toDateString() : null,
+            'last_login_at' => now(),
             'avatar' => $request->role === 'student' ? 'student_boy_1' : 'parent_avatar_1',
             'favorite_games' => [],
             'password' => Hash::make($request->password),
@@ -227,6 +228,9 @@ class AjyalApiController extends Controller
         }
 
         $this->rateLimiter->clear($ip, $login);
+
+        $user->last_login_at = now();
+        $user->save();
 
         // Parents never accumulate points
         if ($user->role === 'parent' && (int) $user->points !== 0) {
@@ -1016,7 +1020,7 @@ class AjyalApiController extends Controller
         $studentCode = $request->query('student_code');
 
         if (!$studentId && !$studentCode) {
-            return response()->json(['success' => true, 'attempts' => []]);
+            return response()->json(['success' => true, 'attempts' => [], 'activities' => []]);
         }
 
         $query = LessonAttempt::query();
@@ -1026,9 +1030,22 @@ class AjyalApiController extends Controller
             $query->where('student_code', $studentCode);
         }
 
+        $resolvedStudentId = $studentId;
+        if (!$resolvedStudentId && $studentCode) {
+            $resolvedStudentId = User::where('student_code', $studentCode)->value('id');
+        }
+
+        $activities = $resolvedStudentId
+            ? StudentActivity::where('student_id', $resolvedStudentId)
+                ->orderByDesc('created_at')
+                ->take(50)
+                ->get()
+            : collect();
+
         return response()->json([
             'success' => true,
             'attempts' => $query->orderByDesc('created_at')->get(),
+            'activities' => $activities,
         ]);
     }
 

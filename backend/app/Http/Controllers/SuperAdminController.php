@@ -107,7 +107,7 @@ class SuperAdminController extends Controller
         $students = User::where('role', 'student')
             ->with(['linkedParents:id,name,email,phone'])
             ->orderByDesc('created_at')
-            ->get(['id', 'name', 'email', 'phone', 'grade', 'student_code', 'points', 'streak_days', 'parent_id', 'created_at']);
+            ->get(['id', 'name', 'email', 'phone', 'grade', 'student_code', 'points', 'streak_days', 'parent_id', 'created_at', 'last_login_at']);
 
         $parents = User::where('role', 'parent')
             ->with(['linkedStudents:id,name,email,grade,student_code,points'])
@@ -301,7 +301,7 @@ class SuperAdminController extends Controller
 
         $activities = StudentActivity::where('student_id', $student->id)
             ->orderByDesc('created_at')
-            ->take(20)
+            ->take(50)
             ->get();
 
         $pts = (int) ($student->points ?? 0);
@@ -330,6 +330,8 @@ class SuperAdminController extends Controller
                 'points' => $pts,
                 'streak_days' => (int) ($student->streak_days ?? 0),
                 'last_streak_date' => $student->last_streak_date,
+                'created_at' => $student->created_at,
+                'last_login_at' => $student->last_login_at,
                 'profile_image' => $student->profile_image,
                 'favorite_games' => $student->favorite_games ?? [],
                 'linked_parents' => $student->linkedParents,

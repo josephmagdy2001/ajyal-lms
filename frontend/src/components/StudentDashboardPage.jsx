@@ -17,7 +17,9 @@ import {
   XCircle,
   User,
   Sparkles,
-  FileText
+  FileText,
+  TrendingUp,
+  Clock
 } from 'lucide-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { GAMES_META } from '../data/gamesCatalog';
@@ -35,13 +37,14 @@ export default function StudentDashboardPage({
   gameHistory = [],
   onRemoveFavorite
 }) {
-  const [activeTab, setActiveTab] = useState('favorites'); // 'favorites' | 'certificates' | 'reports' | 'history'
+  const [activeTab, setActiveTab] = useState('favorites'); // 'favorites' | 'reports' | 'certificates' | 'history' | 'stats'
   const [reportAttempt, setReportAttempt] = useState(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [photoSavedMsg, setPhotoSavedMsg] = useState('');
   const [selectedCertLevel, setSelectedCertLevel] = useState(1);
   const [dbAttempts, setDbAttempts] = useState([]);
+  const [dbActivities, setDbActivities] = useState([]);
   const [favorites, setFavorites] = useState(() => getFavoritesForUser(currentUser));
   const fileInputRef = useRef(null);
 
@@ -54,6 +57,7 @@ export default function StudentDashboardPage({
     if (currentUser?.id || currentUser?.student_code) {
       api.getLessonAttempts(currentUser.id, currentUser.student_code).then((res) => {
         if (res?.attempts) setDbAttempts(res.attempts);
+        if (res?.activities) setDbActivities(res.activities);
       });
     }
     if (currentUser?.role === 'student') {
@@ -95,6 +99,58 @@ export default function StudentDashboardPage({
   const favoriteGames = useMemo(() => {
     return GAMES_META.filter((g) => favorites.includes(g.id));
   }, [favorites]);
+
+  // Merge local gameHistory + DB game activities (sorted newest-first with points priority)
+  const mergedGameHistory = useMemo(() => {
+    const dbGameItems = (dbActivities || [])
+      .filter((a) => a.activity_type === 'game')
+      .map((a) => ({
+        gameTitle: a.title || 'لعبة تعليمية',
+        difficulty: a.notes || 'تحدي ذكي',
+        score: a.score ?? 0,
+        total: 10,
+        points: a.points_earned ?? a.points ?? 0,
+        date: a.created_at,
+        source: 'db',
+      }));
+
+    const localItems = (gameHistory || []).map((g) => ({
+      gameTitle: g.gameTitle || 'لعبة تعليمية',
+      difficulty: g.difficulty || 'medium',
+      score: g.score ?? 0,
+      total: g.total || 10,
+      points: g.points ?? (Number(g.score || 0) * 5),
+      date: g.date || new Date().toISOString(),
+      source: 'local',
+    }));
+
+    const combined = [...dbGameItems];
+    localItems.forEach((loc) => {
+      const dup = combined.some(
+        (d) =>
+          d.gameTitle === loc.gameTitle &&
+          Math.abs(new Date(d.date).getTime() - new Date(loc.date).getTime()) < 60000
+      );
+      if (!dup) combined.push(loc);
+    });
+
+    return combined.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }, [dbActivities, gameHistory]);
+
+  const formatDateTimeAr = (val) => {
+    if (!val) return 'غير مسجل';
+    try {
+      return new Date(val).toLocaleString('ar-EG', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch {
+      return String(val);
+    }
+  };
 
   if (!currentUser) return null;
 
@@ -381,7 +437,8 @@ export default function StudentDashboardPage({
             { id: 'favorites', label: `الألعاب المفضلة (${favoriteGames.length})`, icon: Heart },
             { id: 'reports', label: `تقارير الدروس (${allAttempts.length})`, icon: FileText },
             { id: 'certificates', label: 'الشهادات والتقديرات', icon: Award },
-            { id: 'history', label: `سجل الألعاب (${gameHistory.length})`, icon: Gamepad2 },
+            { id: 'history', label: `سجل الألعاب (${mergedGameHistory.length})`, icon: Gamepad2 },
+            { id: 'stats', label: 'إحصائيات التميز والنشاط', icon: TrendingUp },
           ].map((tab) => {
             const Icon = tab.icon;
             return (
@@ -678,22 +735,86 @@ export default function StudentDashboardPage({
         {/* TAB 4: GAME HISTORY */}
         {activeTab === 'history' && (
           <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-xs space-y-3">
-            <h2 className="text-lg sm:text-xl font-black text-slate-900">سجل الألعاب والنقاط</h2>
-            {gameHistory.length === 0 ? (
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg sm:text-xl font-black text-slate-900">سجل الألعاب والنقاط</h2>
+              <span className="text-xs font-bold text-slate-500">الأحدث أولاً</span>
+            </div>
+            {mergedGameHistory.length === 0 ? (
               <p className="text-sm text-slate-500 py-8 text-center">لم تلعب أي تحدي حتى الآن</p>
             ) : (
-              gameHistory.map((item, idx) => (
-                <div key={idx} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              mergedGameHistory.map((item, idx) => (
+                <div key={idx} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div className="text-sm font-bold text-slate-900">{item.gameTitle}</div>
-                    <div className="text-xs text-slate-500">المستوى: {item.difficulty} • النتيجة: {item.score}/{item.total}</div>
+                    <div className="text-xs text-slate-500 flex flex-wrap items-center gap-2 mt-0.5">
+                      <span>المستوى: {item.difficulty} • النتيجة: {item.score}/{item.total}</span>
+                      <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                        <Clock className="w-3 h-3" />
+                        {formatDateTimeAr(item.date)}
+                      </span>
+                    </div>
                   </div>
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                    +{item.score * 5} نقطة
+                  <span className="text-xs font-black text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+                    +{item.points} نقطة
                   </span>
                 </div>
               ))
             )}
+          </div>
+        )}
+
+        {/* TAB 5: STATS & ACTIVITY REPORT (Matching Parent & Super Admin) */}
+        {activeTab === 'stats' && (
+          <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-xs space-y-5">
+            <h2 className="text-lg sm:text-xl font-black text-slate-900">
+              إحصائيات التميز والنشاط — {currentUser.name}
+            </h2>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+                <div className="text-xs text-emerald-700 font-bold">معدل التميز</div>
+                <div className="text-2xl font-black text-emerald-900 mt-1">{avgPercentage}%</div>
+              </div>
+              <div className="p-4 rounded-2xl bg-orange-50 border border-orange-200 text-center">
+                <div className="text-xs text-orange-700 font-bold">يوم الحماس</div>
+                <div className="text-2xl font-black text-orange-900 mt-1">{currentUser.streak_days ?? 0} يوم</div>
+              </div>
+              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center">
+                <div className="text-xs text-amber-700 font-bold">إجمالي النقاط</div>
+                <div className="text-2xl font-black text-amber-900 mt-1">{currentUser.points ?? 0}</div>
+              </div>
+              <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-center">
+                <div className="text-xs text-blue-700 font-bold">الدروس المكتملة</div>
+                <div className="text-2xl font-black text-blue-900 mt-1">{allAttempts.length}</div>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <h3 className="text-sm font-black text-slate-800">آخر الأنشطة والسجلات ({dbActivities.length})</h3>
+              {dbActivities.length === 0 ? (
+                <p className="text-xs text-slate-500">لا توجد أنشطة حديثة مسجلة بعد. العب لعبة أو أكمل درساً لتظهر هنا!</p>
+              ) : (
+                dbActivities.map((act, idx) => (
+                  <div key={idx} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <div className="font-bold text-slate-800">{act.title}</div>
+                      <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                        <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-bold text-slate-600">
+                          {act.activity_type === 'game' ? 'لعبة تعليمية' : act.activity_type === 'lesson' ? 'اختبار درس' : 'نشاط'}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-slate-400">
+                          <Clock className="w-3 h-3" />
+                          {formatDateTimeAr(act.created_at)}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                      +{act.points_earned ?? act.points ?? 0} نقطة
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         )}
       </div>

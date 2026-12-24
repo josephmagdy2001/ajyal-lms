@@ -17,7 +17,8 @@ import {
   Search,
   KeyRound,
   AlertCircle,
-  BarChart3
+  BarChart3,
+  Clock
 } from 'lucide-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { GAMES_META } from '../data/gamesCatalog';
@@ -646,9 +647,24 @@ export default function ParentDashboardPage({
                 <p className="text-xs text-slate-500">لا توجد أنشطة حديثة مسجلة بعد.</p>
               ) : (
                 selectedChild.activities.map((act, idx) => (
-                  <div key={idx} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-800">{act.title}</span>
-                    <span className="font-black text-emerald-700">+{act.points_earned ?? act.points ?? 0} نقطة</span>
+                  <div key={idx} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <div className="font-bold text-slate-800">{act.title}</div>
+                      <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                        <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-bold text-slate-600">
+                          {act.activity_type === 'game' ? 'لعبة تعليمية' : act.activity_type === 'lesson' ? 'اختبار درس' : 'نشاط'}
+                        </span>
+                        {act.created_at && (
+                          <span className="inline-flex items-center gap-1 text-slate-400">
+                            <Clock className="w-3 h-3" />
+                            {new Date(act.created_at).toLocaleString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <span className="font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                      +{act.points_earned ?? act.points ?? 0} نقطة
+                    </span>
                   </div>
                 ))
               )}

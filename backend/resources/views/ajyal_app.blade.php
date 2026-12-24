@@ -33,12 +33,12 @@
         window.dispatchEvent(new CustomEvent('ajyal-pwa-available', { detail: e }));
       });
     </script>
-    <script type="module" crossorigin src="/assets/index-D7EH5hqM.js"></script>
+    <script type="module" crossorigin src="/assets/index-CTCbQG0A.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/vendor-DYLXRpC5.js">
     <link rel="modulepreload" crossorigin href="/assets/vendor-react-R8b3LX-z.js">
-    <link rel="modulepreload" crossorigin href="/assets/vendor-lucide-Cnz4KrYx.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-lucide-CnK4Lyie.js">
     <link rel="modulepreload" crossorigin href="/assets/vendor-fontawesome-CKH0-sFL.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-CnbMn9ut.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-BPVx7C6k.css">
   </head>
   <body class="bg-slate-50 text-slate-800 font-readex antialiased selection:bg-emerald-600 selection:text-white">
     <div id="root"></div>
