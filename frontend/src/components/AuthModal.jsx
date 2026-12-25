@@ -22,7 +22,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faWhatsapp, faFacebookF, faInstagram } from '@fortawesome/free-brands-svg-icons';
 import { api } from '../services/api';
 import { COUNTRIES } from '../utils/countries';
-import logoImg from '../assets/logo.jpeg';
+import logoImg from '../assets/logoNew.jpeg';
 import heroKidsImg from '../assets/hero-kids.jpg';
 
 export default function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSuccess }) {

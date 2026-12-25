@@ -19,7 +19,7 @@ import {
   Heart,
   Trash2
 } from 'lucide-react';
-import logoImg from '../assets/logo.jpeg';
+import logoImg from '../assets/logoNew.jpeg';
 
 export default function Navbar({ 
   currentUser, 

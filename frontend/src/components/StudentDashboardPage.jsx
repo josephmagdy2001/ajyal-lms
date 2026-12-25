@@ -24,7 +24,7 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { GAMES_META } from '../data/gamesCatalog';
 import { api } from '../services/api';
-import logoImg from '../assets/logo.jpeg';
+import logoImg from '../assets/logoNew.jpeg';
 import QuestionReportModal from './QuestionReportModal';
 import { calculateExcellenceRate } from '../utils/excellence';
 import { getFavoritesForUser, saveFavoritesForUser, readScopedJson } from '../utils/userStorage';
@@ -293,7 +293,7 @@ export default function StudentDashboardPage({
                 </div>
                 <div class="footer">
                   <div class="sig-box">
-                    <div class="sig-line">Felo Elkes &amp; Andy</div>
+                    <div class="sig-line">Felo Elkes &amp; Theador</div>
                     <div class="sig-lbl">مدير الإدارة</div>
                   </div>
                   <div class="seal">
@@ -690,7 +690,7 @@ export default function StudentDashboardPage({
                   <div className="relative flex flex-row items-center justify-between gap-1.5 sm:gap-4 pt-2 sm:pt-5 mt-1 sm:mt-4 border-t border-dashed border-slate-300">
                     <div className="text-center flex-1 min-w-0">
                       <div className="text-[9px] sm:text-base font-black text-slate-800 italic border-b border-slate-400 pb-0.5 sm:pb-1 px-1 sm:px-4 truncate" dir="ltr">
-                        Felo Elkes &amp; Andy
+                        Felo Elkes &amp; Theador
                       </div>
                       <div className="text-[7px] sm:text-xs text-slate-500 font-bold mt-0.5 sm:mt-1">مدير الإدارة</div>
                     </div>

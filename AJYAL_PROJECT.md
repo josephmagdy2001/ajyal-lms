@@ -1,7 +1,7 @@
 # AJYAL (أجيال) — Project Documentation
 
 > Prepared from a code review of the final build `أجيال_AJYAL_Claude_النهائي.html`.
-> Team credit inside the app: **Felo Elkes & Andy Fady**.
+> Team credit inside the app: **Felo Elkes & Theador**.
 
 ---
 
@@ -134,7 +134,7 @@ Six sub-departments:
 | 🔍 Odd One Out | Category grouping |
 | 🖼️ Picture & Word | Image-word matching |
 | 🧠 General Knowledge | Quiz (`gkg`) |
-| ⚽ Football vs Andy | Full canvas match (3 difficulty levels) + penalty shootout (5 rounds) |
+| ⚽ Football vs Theador | Full canvas match (3 difficulty levels) + penalty shootout (5 rounds) |
 | 🖍️ Coloring Book | Preset pictures + AI-generated pages, color palette |
 | 🎨 Drawing Board | Canvas paint with colors and brush size |
 

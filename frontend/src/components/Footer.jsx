@@ -8,7 +8,7 @@ import {
   RefreshCw,
   Download
 } from 'lucide-react';
-import logoImg from '../assets/logo.jpeg';
+import logoImg from '../assets/logoNew.jpeg';
 
 export default function Footer({ onOpenUpdate, onInstallPwa, onOpenAuth, isPwaInstalled }) {
   const [logoErr, setLogoErr] = useState(false);
@@ -121,7 +121,7 @@ export default function Footer({ onOpenUpdate, onInstallPwa, onOpenAuth, isPwaIn
             <span dir="ltr" className="inline-flex items-center gap-1.5">
               <span>Powered by</span>
               <span className="font-black text-emerald-400 hover:text-amber-300 transition-colors duration-200">
-                Felo &amp; Andy
+                Felo &amp; Theador
               </span>
             </span>
           </div>

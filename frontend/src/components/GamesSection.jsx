@@ -176,7 +176,7 @@ export default function GamesSection({ currentUser, onUpdateUser, onAddPoints, o
     },
     {
       id: 'football',
-      title: 'ماتش كورة ضد أندي',
+      title: 'ماتش كورة ضد Theador',
       category: 'sports',
       faIcon: faFutbol,
       accent: 'from-emerald-600 to-green-700',
@@ -581,7 +581,7 @@ export default function GamesSection({ currentUser, onUpdateUser, onAddPoints, o
           </h2>
 
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-            ألعاب حقيقية تفاعلية: لوحة الرسم، تلوين الصور، ماتش الكورة ضد أندي، البازل المنزلق بالمربعات، وتحدي أبطال المناخ والذكاء العام.
+            ألعاب حقيقية تفاعلية: لوحة الرسم، تلوين الصور، ماتش الكورة ضد Theador، البازل المنزلق بالمربعات، وتحدي أبطال المناخ والذكاء العام.
           </p>
 
           {/* Categories Filter Pills - ONLY visible on Desktop/Tablet, Hidden on Mobile */}

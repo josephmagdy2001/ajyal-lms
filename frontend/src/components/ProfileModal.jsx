@@ -21,7 +21,7 @@ import {
   Layers,
   ChevronRight
 } from 'lucide-react';
-import logoImg from '../assets/logo.jpeg';
+import logoImg from '../assets/logoNew.jpeg';
 import { readScopedJson, getFavoritesForUser } from '../utils/userStorage';
 
 export default function ProfileModal({ 
@@ -190,7 +190,7 @@ export default function ProfileModal({
               </div>
               <div>
                 <div>مدير التطوير والذكاء الاصطناعي</div>
-                <div style="color: #059669; margin-top: 5px;">أ. آندي نبيل</div>
+                <div style="color: #059669; margin-top: 5px;">أ. Theador</div>
               </div>
               <div>
                 <div>تاريخ التحرير</div>
@@ -434,7 +434,7 @@ export default function ProfileModal({
                 <div className="flex justify-between items-center pt-6 border-t border-emerald-200 text-xs font-bold text-slate-700">
                   <div>
                     <span>توقيع الإدارة: </span>
-                    <span className="text-emerald-800">أ. فيلوباتير عزمي & أ. آندي نبيل</span>
+                    <span className="text-emerald-800">أ. فيلوباتير عزمي & أ. Theador</span>
                   </div>
                   <div>
                     <span>التاريخ: </span>

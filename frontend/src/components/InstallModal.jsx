@@ -12,7 +12,7 @@ import {
   Loader2,
   MonitorDown
 } from 'lucide-react';
-import logoImg from '../assets/logo.jpeg';
+import logoImg from '../assets/logoNew.jpeg';
 
 export default function InstallModal({ isOpen, onClose, deferredPrompt, onTriggerNativeInstall }) {
   const [manualNotice, setManualNotice] = useState(false);

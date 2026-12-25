@@ -109,7 +109,7 @@ export default function FootballModal({ isOpen, onClose, onAddPoints }) {
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 10px Cairo, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('مرمى أندي', W / 2, 20);
+      ctx.fillText('مرمى Theador', W / 2, 20);
 
       // Bottom goal net (User's) – red shaded
       ctx.fillStyle = 'rgba(220,38,38,0.18)';
@@ -290,7 +290,7 @@ export default function FootballModal({ isOpen, onClose, onAddPoints }) {
       drawField();
       drawBall();
       drawCirclePlayer(P.x, P.y, '#2563eb', 'أنت');
-      drawCirclePlayer(A.x, A.y, '#dc2626', 'أندي');
+      drawCirclePlayer(A.x, A.y, '#dc2626', 'Theador');
 
       if (!end) animId = requestAnimationFrame(loop);
     };
@@ -327,7 +327,7 @@ export default function FootballModal({ isOpen, onClose, onAddPoints }) {
             <button onClick={onClose} className="p-1.5 rounded-full hover:bg-white/20 transition">
               <ArrowRight className="w-5 h-5" />
             </button>
-            <span className="font-black text-sm">ماتش كورة ضد أندي</span>
+            <span className="font-black text-sm">ماتش كورة ضد Theador</span>
           </div>
           {inGame && (
             <div className="text-xs font-bold bg-white/20 px-2.5 py-1 rounded-full font-mono">
@@ -352,8 +352,8 @@ export default function FootballModal({ isOpen, onClose, onAddPoints }) {
               </div>
 
               <div>
-                <h3 className="text-lg font-black text-slate-900">ماتش كورة ضد أندي</h3>
-                <p className="text-xs text-slate-500 mt-1">حرك اصبعك على الملعب لتسجل اهداف في مرمى اندي وتفوز!</p>
+                <h3 className="text-lg font-black text-slate-900">ماتش كورة ضد Theador</h3>
+                <p className="text-xs text-slate-500 mt-1">حرك اصبعك على الملعب لتسجل اهداف في مرمى Theador وتفوز!</p>
               </div>
 
               {/* Time picker */}
@@ -380,13 +380,13 @@ export default function FootballModal({ isOpen, onClose, onAddPoints }) {
               <div className="space-y-2">
                 <p className="text-xs font-bold text-slate-700">المستوى</p>
                 <button onClick={() => handleStartMatch(1)} className="w-full py-3 rounded-xl font-bold text-xs bg-emerald-600 text-white shadow-sm">
-                  سهل — اندي بطيء
+                  سهل — Theador بطيء
                 </button>
                 <button onClick={() => handleStartMatch(2)} className="w-full py-3 rounded-xl font-bold text-xs bg-amber-500 text-white shadow-sm">
-                  متوسط — اندي ذكي
+                  متوسط — Theador ذكي
                 </button>
                 <button onClick={() => handleStartMatch(3)} className="w-full py-3 rounded-xl font-bold text-xs bg-rose-600 text-white shadow-sm">
-                  صعب — اندي سريع جدا
+                  صعب — Theador سريع جدا
                 </button>
               </div>
             </div>
@@ -397,7 +397,7 @@ export default function FootballModal({ isOpen, onClose, onAddPoints }) {
               <div className="w-full flex items-center justify-between bg-white rounded-xl px-4 py-2 shadow border border-slate-200 text-sm font-black">
                 <span className="text-blue-700">انت  {scoreUser}</span>
                 <span className="text-slate-400 text-xs">VS</span>
-                <span className="text-rose-700">{scoreAndy}  اندي</span>
+                <span className="text-rose-700">{scoreAndy}  Theador</span>
               </div>
 
               {/* Canvas */}
@@ -410,14 +410,14 @@ export default function FootballModal({ isOpen, onClose, onAddPoints }) {
               />
 
               <p className="text-[11px] text-slate-500 text-center leading-snug">
-                حرك اصبعك على الملعب ليجري لاعبك الازرق ويضرب الكرة نحو مرمى اندي الاحمر في الاعلى
+                حرك اصبعك على الملعب ليجري لاعبك الازرق ويضرب الكرة نحو مرمى Theador الاحمر في الاعلى
               </p>
 
               {/* Game Over */}
               {gameOver && (
                 <div className="w-full p-4 bg-white rounded-2xl shadow-lg border border-slate-200 text-center space-y-3">
                   <div className="text-3xl font-black text-slate-900">
-                    {winner === 'user' ? 'فزت على اندي!' : winner === 'draw' ? 'تعادل بطولي!' : 'فاز اندي!'}
+                    {winner === 'user' ? 'فزت على Theador!' : winner === 'draw' ? 'تعادل بطولي!' : 'فاز Theador!'}
                   </div>
                   <p className="text-lg font-black text-emerald-700">
                     {scoreUser} - {scoreAndy}

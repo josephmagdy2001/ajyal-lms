@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Trash2, CheckCircle2, MonitorSmartphone } from 'lucide-react';
-import logoImg from '../assets/logo.jpeg';
+import logoImg from '../assets/logoNew.jpeg';
 
 export default function UninstallModal({ isOpen, onClose, onConfirmUninstall }) {
   const [uninstalling, setUninstalling] = useState(false);

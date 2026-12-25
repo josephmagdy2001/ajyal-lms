@@ -43,7 +43,7 @@ export const GAMES_META = [
   },
   {
     id: 'football',
-    title: 'ماتش كورة ضد أندي',
+    title: 'ماتش كورة ضد Theador',
     category: 'sports',
     faIcon: faFutbol,
     accent: 'from-emerald-600 to-green-700',

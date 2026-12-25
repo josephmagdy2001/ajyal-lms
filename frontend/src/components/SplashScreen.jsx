@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import logoImg from '../assets/logo.jpeg';
+import logoImg from '../assets/logoNew.jpeg';
 import { Sparkles } from 'lucide-react';
 
 export default function SplashScreen({ onFinish }) {
